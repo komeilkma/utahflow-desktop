@@ -226,6 +226,16 @@ function createWindow(showNow) {
     });
 
     mainWindow.loadURL(APP_URL);
+
+    mainWindow.webContents.on('did-finish-load', () => {
+        log('page loaded:', mainWindow.webContents.getURL());
+    });
+
+    mainWindow.webContents.on('did-fail-load', (e, code, description, url) => {
+        if (code !== -3) { // -3 = aborted (normal during navigation)
+            log('page load failed:', code, description, url);
+        }
+    });
 }
 
 /* ------------------------------------------------------------------ */
