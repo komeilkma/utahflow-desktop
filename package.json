@@ -1,7 +1,7 @@
 {
   "name": "utahflow-desktop",
   "productName": "UTAHFlow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "UTAHFlow desktop application (Windows / macOS)",
   "main": "src/main.js",
   "author": "UTAHFlow",

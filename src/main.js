@@ -565,6 +565,41 @@ function createAppMenu() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Windows: make sure the app has a Start-menu shortcut with the       */
+/* AppUserModelID, otherwise Windows silently drops toast notifications */
+/* (this matters for the Portable build, which has no installer).      */
+/* ------------------------------------------------------------------ */
+
+function ensureStartMenuShortcut() {
+    if (process.platform !== 'win32') return;
+
+    const portableFile = process.env.PORTABLE_EXECUTABLE_FILE;
+    const target = portableFile || process.execPath;
+    if (!target) return;
+
+    const programsDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+    const lnkPath = path.join(programsDir, 'UTAHFlow.lnk');
+
+    // Installed builds already have a proper shortcut; portable/unpacked need one.
+    if (fs.existsSync(lnkPath)) return;
+
+    try {
+        fs.mkdirSync(programsDir, { recursive: true });
+        const ok = shell.writeShortcutLink(lnkPath, 'create', {
+            target,
+            cwd: path.dirname(target),
+            description: 'UTAHFlow',
+            icon: target,
+            iconIndex: 0,
+            appUserModelId: 'ir.utahflow.desktop',
+        });
+        log('start-menu shortcut:', ok ? 'created' : 'not created', lnkPath);
+    } catch (e) {
+        log('start-menu shortcut failed:', String(e));
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* App lifecycle                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -578,6 +613,7 @@ if (!gotLock) {
     app.whenReady().then(() => {
         app.setAppUserModelId('ir.utahflow.desktop');
         loadSettings();
+        ensureStartMenuShortcut();
 
         session.defaultSession.setUserAgent(session.defaultSession.getUserAgent() + ' ' + UA_TOKEN);
 
